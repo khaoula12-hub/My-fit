@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#246b45">
+  <meta name="description" content="My Fit - bilingual nutrition and fitness tracker">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>My Fit</title>
+  <style>
+    :root{--green:#246b45;--green2:#3b8a5b;--pale:#eaf4ec;--bg:#f6faf6;--ink:#203328;--muted:#68796e;--line:#dce9df}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+    header{background:linear-gradient(135deg,#e6f3e8,#f8fcf8);padding:20px 16px 16px;border-bottom:1px solid var(--line)}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:850px;margin:auto}
+    h1{margin:0;color:var(--green);font-size:28px} .tag{color:var(--muted);font-size:13px;margin-top:3px}
+    button,input{font:inherit} button{border:0;border-radius:12px;padding:10px 14px;background:var(--green);color:white;font-weight:650;cursor:pointer}
+    button.secondary{background:white;color:var(--green);border:1px solid var(--line)} button.danger{background:#fff0ee;color:#a53b30}
+    main{max-width:850px;margin:16px auto;padding:0 12px 30px}
+    nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px}
+    nav button{background:white;color:var(--muted);border:1px solid var(--line);padding:10px 5px;font-size:13px}
+    nav button.active{background:var(--green);color:white;border-color:var(--green)}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .card{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px;box-shadow:0 2px 8px #1c56300a}
+    .card h2{font-size:17px;margin:0 0 12px;color:var(--green)}
+    .metric{font-size:27px;font-weight:750;color:var(--green)} .muted{color:var(--muted);font-size:13px}
+    .bar{height:9px;background:#e8efe9;border-radius:20px;overflow:hidden;margin:9px 0}.bar span{display:block;height:100%;background:var(--green2);width:0}
+    label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}
+    input{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;background:#fff;color:var(--ink)}
+    .row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row button{flex:0 0 auto}
+    .foodrow,.historyrow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);gap:10px}
+    .foodrow:last-child,.historyrow:last-child{border:0}
+    .small{font-size:12px;color:var(--muted)} .hidden{display:none!important}
+    .check{display:flex;gap:9px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)} .check input{width:auto}
+    footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+    @media(min-width:650px){nav{grid-template-columns:repeat(6,1fr)}}
+  </style>
+</head>
+<body>
+<header><div class="top"><div><h1>🌿 My Fit</h1><div class="tag" id="tagline">رحلتك نحو صحة أفضل</div></div><button class="secondary" id="langBtn">English</button></div></header>
+<main>
+  <nav id="nav">
+    <button data-tab="home" class="active">الرئيسية</button><button data-tab="food">الغذاء</button><button data-tab="sport">التمارين</button><button data-tab="weight">الوزن</button><button data-tab="activity">النشاط</button><button data-tab="settings">الأهداف</button>
+  </nav>
+  <section id="home">
+    <div class="card"><h2 data-i="daily">ملخص اليوم</h2><div class="grid">
+      <div><div class="muted" data-i="calories">السعرات المستهلكة</div><div class="metric" id="homeCalories">0</div><div class="small" id="calorieSub"></div></div>
+      <div><div class="muted" data-i="water">الماء</div><div class="metric"><span id="homeWater">0</span><span class="small"> / 8</span></div><div class="row"><button class="secondary" id="waterMinus">−</button><button id="waterPlus">+</button></div></div>
+    </div><div class="bar"><span id="calBar"></span></div></div>
+    <div class="grid">
+      <div class="card"><div class="muted" data-i="protein">البروتين</div><div class="metric" id="homeProtein">0 g</div><div class="small" id="proteinSub"></div><div class="bar"><span id="proteinBar"></span></div></div>
+      <div class="card"><div class="muted" data-i="steps">الخطوات</div><div class="metric" id="homeSteps">0</div><div class="small" data-i="stepGoal">هدف مقترح: 7000 خطوة</div></div>
+    </div>
+    <div class="card"><h2 data-i="quickAdd">إضافة سريعة</h2><button id="goFood" data-i="addMeal">إضافة وجبة</button></div>
+  </section>
+  <section id="food" class="hidden">
+    <div class="card"><h2 data-i="foodDiary">يومياتي الغذائية</h2>
+      <div class="row"><div><label data-i="foodName">اسم الطعام / الوجبة</label><input id="foodNameInput" placeholder="مثلاً: بيضتان وتوست"></div><div><label data-i="calCount">السعرات</label><input id="foodCalInput" type="number" min="1" placeholder="300"></div></div>
+      <label data-i="proteinGrams">البروتين (غرام)</label><input id="foodProteinInput" type="number" min="0" placeholder="مثلاً 15">
+      <p><button id="addFood" data-i="add">إضافة</button></p><h2 data-i="todayMeals">وجبات اليوم</h2><div id="mealList"></div>
+      <div class="metric" id="foodTotal">0 kcal</div><div class="small" data-i="caloriesTotal">مجموع السعرات</div>
+    </div>
+  </section>
+  <section id="sport" class="hidden">
+    <div class="card"><h2 data-i="workout">تمارين منزلية للمبتدئات</h2><p class="muted" data-i="workoutInfo">ابدئي بهدوء، واختاري التمارين التي تناسب قدرتك.</p><div id="exerciseList"></div><button class="secondary" id="resetExercises" data-i="reset">إعادة ضبط</button></div>
+  </section>
+  <section id="weight" class="hidden">
+    <div class="card"><h2 data-i="weightTrack">متابعة الوزن</h2><label data-i="weightKg">الوزن بالكيلوغرام</label><div class="row"><input id="weightInput" type="number" min="1" step="0.1" placeholder="95"><button id="saveWeight" data-i="save">حفظ</button></div><div id="weightLatest" class="metric" style="margin-top:14px">—</div><div id="weightHistory"></div></div>
+  </section>
+  <section id="activity" class="hidden">
+    <div class="card"><h2 data-i="walking">المشي والخطوات</h2><label data-i="enterSteps">أدخلي عدد خطواتك اليوم</label><div class="row"><input id="stepsInput" type="number" min="0" placeholder="مثلاً 4500"><button id="saveSteps" data-i="save">حفظ</button></div><div class="metric" id="activitySteps" style="margin-top:15px">0</div><div class="small" data-i="stepGoal">هدف مقترح: 7000 خطوة</div></div>
+  </section>
+  <section id="settings" class="hidden">
+    <div class="card"><h2 data-i="goals">أهدافك اليومية</h2><label data-i="calorieGoal">هدف السعرات (kcal)</label><input id="goalInput" type="number" min="800" value="1800"><label data-i="proteinGoal">هدف البروتين (غرام)</label><input id="proteinGoalInput" type="number" min="1" value="100"><p><button id="saveGoals" data-i="save">حفظ</button></p><p class="small" data-i="privacy">بياناتك محفوظة محلياً على هذا الجهاز في المتصفح.</p><button class="danger" id="clearData" data-i="clear">حذف جميع بياناتي</button></div>
+  </section>
+  <footer>My Fit 🌿 · <span data-i="footer">خطوة صغيرة كل يوم</span></footer>
+</main>
+<script>
+const translations={
+ar:{tagline:"رحلتك نحو صحة أفضل",tabs:["الرئيسية","الغذاء","التمارين","الوزن","النشاط","الأهداف"],daily:"ملخص اليوم",calories:"السعرات المستهلكة",water:"الماء",protein:"البروتين",steps:"الخطوات",stepGoal:"هدف مقترح: 7000 خطوة",quickAdd:"إضافة سريعة",addMeal:"إضافة وجبة",foodDiary:"يومياتي الغذائية",foodName:"اسم الطعام / الوجبة",calCount:"السعرات",proteinGrams:"البروتين (غرام)",add:"إضافة",todayMeals:"وجبات اليوم",caloriesTotal:"مجموع السعرات",workout:"تمارين منزلية للمبتدئات",workoutInfo:"ابدئي بهدوء، واختاري التمارين التي تناسب قدرتك.",reset:"إعادة ضبط",weightTrack:"متابعة الوزن",weightKg:"الوزن بالكيلوغرام",save:"حفظ",walking:"المشي والخطوات",enterSteps:"أدخلي عدد خطواتك اليوم",goals:"أهدافك اليومية",calorieGoal:"هدف السعرات (kcal)",proteinGoal:"هدف البروتين (غرام)",privacy:"بياناتك محفوظة محلياً على هذا الجهاز في المتصفح.",clear:"حذف جميع بياناتي",footer:"خطوة صغيرة كل يوم",remaining:"المتبقي",noMeals:"لم تتم إضافة وجبات بعد",saved:"تم الحفظ",confirm:"هل تريدين حذف جميع البيانات؟",exercises:["المشي في المكان — 5 دقائق","القرفصاء — 10 مرات","الجسر للأرداف — 12 مرة","رفع الساقين — 10 مرات","تمارين الذراعين — 10 مرات","تمدد واسترخاء — 5 دقائق"],delete:"حذف"},
+en:{tagline:"Your journey to better health",tabs:["Home","Food","Workouts","Weight","Activity","Goals"],daily:"Today's summary",calories:"Calories consumed",water:"Water",protein:"Protein",steps:"Steps",stepGoal:"Suggested goal: 7,000 steps",quickAdd:"Quick add",addMeal:"Add a meal",foodDiary:"Food diary",foodName:"Food / meal name",calCount:"Calories",proteinGrams:"Protein (grams)",add:"Add",todayMeals:"Today's meals",caloriesTotal:"Total calories",workout:"Beginner home workouts",workoutInfo:"Start gently and choose exercises that suit your ability.",reset:"Reset",weightTrack:"Weight tracking",weightKg:"Weight in kg",save:"Save",walking:"Walking & steps",enterSteps:"Enter today's steps",goals:"Your daily goals",calorieGoal:"Calorie goal (kcal)",proteinGoal:"Protein goal (grams)",privacy:"Your data is stored locally in this browser on this device.",clear:"Delete all my data",footer:"One small step every day",remaining:"Remaining",noMeals:"No meals added yet",saved:"Saved",confirm:"Delete all your data?",exercises:["March in place — 5 minutes","Squats — 10 reps","Glute bridges — 12 reps","Leg raises — 10 reps","Arm exercises — 10 reps","Stretch & relax — 5 minutes"],delete:"Delete"}
+};
+const defaults={lang:"ar",meals:[],water:0,steps:0,weights:[],done:[],goal:1800,proteinGoal:100};
+let state={...defaults,...JSON.parse(localStorage.getItem("myfit-data")||"{}")};
+let lang=state.lang||"ar";
+const $=id=>document.getElementById(id), t=()=>translations[lang];
+function save(){state.lang=lang;localStorage.setItem("myfit-data",JSON.stringify(state));render()}
+function calories(){return state.meals.reduce((a,m)=>a+m.cal,0)}
+function protein(){return state.meals.reduce((a,m)=>a+m.protein,0)}
+function switchTab(tab){document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));$(tab).classList.remove("hidden");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab))}
+function render(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$("langBtn").textContent=lang==="ar"?"English":"العربية";$("tagline").textContent=t().tagline;
+ document.querySelectorAll("nav button").forEach((b,i)=>b.textContent=t().tabs[i]);
+ document.querySelectorAll("[data-i]").forEach(el=>{const k=el.dataset.i;if(t()[k])el.textContent=t()[k]});
+ $("homeCalories").textContent=calories();$("calorieSub").textContent=`${t().remaining}: ${Math.max(0,state.goal-calories())} kcal`;$("calBar").style.width=Math.min(100,calories()/state.goal*100)+"%";
+ $("homeWater").textContent=state.water;$("homeProtein").textContent=protein()+" g";$("proteinSub").textContent=`${protein()} / ${state.proteinGoal} g`;$("proteinBar").style.width=Math.min(100,protein()/state.proteinGoal*100)+"%";$("homeSteps").textContent=state.steps.toLocaleString();$("activitySteps").textContent=state.steps.toLocaleString();
+ $("foodTotal").textContent=calories()+" kcal";
+ $("mealList").innerHTML=state.meals.length?state.meals.map((m,i)=>`<div class="foodrow"><div>${escapeHtml(m.name)}<div class="small">${m.protein} g protein</div></div><div>${m.cal} kcal</div><button class="danger" data-del="${i}">${t().delete}</button></div>`).join():`<p class="muted">${t().noMeals}</p>`;
+ $("mealList").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{state.meals.splice(+b.dataset.del,1);save()});
+ $("exerciseList").innerHTML=t().exercises.map((x,i)=>`<label class="check"><input type="checkbox" data-ex="${i}" ${state.done.includes(i)?"checked":""}> ${x}</label>`).join();
+ $("exerciseList").querySelectorAll("input").forEach(c=>c.onchange=()=>{state.done=c.checked?[...state.done,+c.dataset.ex]:state.done.filter(x=>x!==+c.dataset.ex);save()});
+ $("weightLatest").textContent=state.weights.length?state.weights[state.weights.length-1].toFixed(1)+" kg":"—";
+ $("weightHistory").innerHTML=state.weights.slice().reverse().map((w,i)=>`<div class="historyrow"><span>${lang==="ar"?"تسجيل":"Entry"} ${state.weights.length-i}</span><b>${w.toFixed(1)} kg</b></div>`).join("");
+ $("goalInput").value=state.goal;$("proteinGoalInput").value=state.proteinGoal;
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";save()};
+$("nav").onclick=e=>{const b=e.target.closest("button[data-tab]");if(b)switchTab(b.dataset.tab)};
+$("goFood").onclick=()=>switchTab("food");
+$("addFood").onclick=()=>{const name=$("foodNameInput").value.trim(),cal=Number($("foodCalInput").value),prot=Number($("foodProteinInput").value)||0;if(!name||cal<=0)return alert(lang==="ar"?"أدخلي اسم الطعام والسعرات":"Enter a food name and calories");state.meals.push({name,cal,protein:prot});$("foodNameInput").value="";$("foodCalInput").value="";$("foodProteinInput").value="";save()};
+$("waterPlus").onclick=()=>{state.water=Math.min(30,state.water+1);save()};$("waterMinus").onclick=()=>{state.water=Math.max(0,state.water-1);save()};
+$("saveWeight").onclick=()=>{const v=Number($("weightInput").value);if(v>0){state.weights.push(v);$("weightInput").value="";save()}};
+$("saveSteps").onclick=()=>{state.steps=Math.max(0,Number($("stepsInput").value)||0);save()};
+$("resetExercises").onclick=()=>{state.done=[];save()};
+$("saveGoals").onclick=()=>{state.goal=Math.max(800,Number($("goalInput").value)||1800);state.proteinGoal=Math.max(1,Number($("proteinGoalInput").value)||100);save();alert(t().saved)};
+$("clearData").onclick=()=>{if(confirm(t().confirm)){state={...defaults};lang="ar";save();switchTab("home")}};
+if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+render();
+</script>
+</body></html>

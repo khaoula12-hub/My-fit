@@ -1,0 +1,17 @@
+{
+  "name": "My Fit - Nutrition & Fitness",
+  "short_name": "My Fit",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6faf6",
+  "theme_color": "#246b45",
+  "description": "Bilingual Arabic and English nutrition and fitness tracker",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
